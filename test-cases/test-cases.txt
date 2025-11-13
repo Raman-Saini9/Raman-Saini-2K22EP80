@@ -1,9 +1,141 @@
-Test Cases Documentation
+Student Creation
 
-Replace this file with documentation on how to run each use case from the problem.
+Action:
 
-For each core functionality (Recognition, Endorsements, Redemption), document:
-- How to test the feature
-- Steps to execute the test
-- Expected results
+Send a POST /api/students/ request with JSON payload:
+{
+"name": "Alice Roy",
+"email": "alice.roy@example.com"
+}
+Expected:
 
+Status 201 Created, student appears in GET /api/students/.
+
+
+
+
+
+Recognition (Credit Transfer)
+
+Action:
+
+Send a POST /api/recognitions/ request:
+{
+"sender": 1,
+"receiver": 2,
+"amount": 20
+}
+Expected:
+
+Status 201 Created
+
+Sender's credit_balance decreases by 20, receiver's increases by 20
+
+Sender's monthly_sent_credits increases by 20
+
+
+Negative Test:
+
+Attempt to recognize self (sender == receiver) or amount > sender's balance or monthly limit.
+Expected:
+
+Status 400, with error message.
+
+
+
+
+Endorsement
+
+Action:
+
+Send a POST /api/endorsements/ request:
+{
+"recognition": 5,
+"endorser": 3
+}
+Expected:
+
+Status 201 Created
+
+Endorsement appears in GET /api/endorsements/ for that recognition
+
+
+Negative Test:
+
+Same endorser endorses same recognition twice.
+Expected:
+
+Status 400 with error message.
+
+
+
+
+
+Redemption
+
+Action:
+
+Send a POST /api/redemptions/ request:
+{
+"student": 2,
+"amount": 50
+}
+Expected:
+
+Status 201 Created
+
+Student's credit_balance decreases by 50
+
+Response has correct rupee value (amount * 5)
+
+
+
+Negative Test:
+
+Student tries to redeem more credits than owned.
+Expected:
+
+Status 400 with error message.
+
+
+
+
+Leaderboard
+
+Action:
+
+Send GET /api/leaderboard/?limit=3
+Expected:
+
+JSON list of top 3 students by total credits received (not wallet balance)
+
+Includes: student_id, name, total_credits, recognition_count, endorsement_count
+
+Automated Monthly Credit Reset
+
+
+
+
+
+Setup:
+
+Set students' credit balances and monthly sent credits.
+
+Run reset task (by calling the management command or function, or waiting for cron).
+Expected:
+
+Each student's balance resets to 100 plus up to 50 unused credits from previous month.
+
+monthly_sent_credits resets to 0.
+
+
+
+
+
+Note:
+
+Test each API endpoint with both valid and invalid data.
+
+Confirm all error messages and edge cases (limits, not-found, duplicates, etc.).
+
+Use /api/ browsable interface for manual testing.
